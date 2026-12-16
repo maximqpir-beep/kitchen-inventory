@@ -1,0 +1,23 @@
+[Unit]
+Description=Kitchen Inventory Gunicorn
+After=network.target
+
+[Service]
+User=kitchen
+Group=kitchen
+WorkingDirectory=/srv/kitchen-inventory
+EnvironmentFile=/etc/kitchen-inventory.env
+Environment=DJANGO_SETTINGS_MODULE=config.settings_production
+ExecStart=/srv/kitchen-inventory/.venv/bin/gunicorn config.wsgi:application -c deploy/gunicorn.conf.py
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/kitchen-inventory/runtime /srv/kitchen-inventory/media
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

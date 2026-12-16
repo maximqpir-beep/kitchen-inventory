@@ -1,0 +1,52 @@
+[2026-12-16 23:46:08 +0300] [27] [INFO] Starting gunicorn 25.3.0
+[2026-12-16 23:46:08 +0300] [27] [INFO] Listening at: http://127.0.0.1:57943 (27)
+[2026-12-16 23:46:08 +0300] [27] [INFO] Using worker: gthread
+[2026-12-16 23:46:08 +0300] [30] [INFO] Booting worker with pid: 30
+[2026-12-16 23:46:08 +0300] [31] [INFO] Booting worker with pid: 31
+[2026-12-16 23:46:08 +0300] [27] [ERROR] Control server error: [Errno 1] Operation not permitted
+127.0.0.1 GET /health/ready/ 200 0.108097
+127.0.0.1 GET / 200 0.024070
+127.0.0.1 GET /items/ 200 0.005955
+127.0.0.1 GET /movements/ 200 0.129566
+127.0.0.1 GET /statistics/ 200 0.008653
+127.0.0.1 GET /admin/login/ 200 0.006491
+127.0.0.1 GET /health/live/ 200 0.000391
+127.0.0.1 GET /health/ready/ 200 0.000786
+127.0.0.1 GET /static/homepage/css/style.css 200 0.000306
+127.0.0.1 GET /api/v1/docs/ 200 0.005074
+2026-12-16 23:46:09,029 WARNING django.request Unauthorized: /api/v1/items/
+127.0.0.1 GET /api/v1/items/ 401 0.002013
+127.0.0.1 POST /api/v1/auth/token/ 200 0.154737
+127.0.0.1 GET /api/v1/items/ 200 0.005644
+127.0.0.1 POST /api/v1/rooms/ 201 0.003545
+2026-12-16 23:46:09,205 WARNING django.request Not Found: /not-found/
+127.0.0.1 GET /not-found/ 404 0.001116
+127.0.0.1 GET /health/ready/ 200 0.001145
+127.0.0.1 GET / 200 0.007596
+127.0.0.1 GET /static/homepage/vendor/bootstrap.min.22fd4eef025c.css 200 0.000458
+127.0.0.1 GET /static/homepage/img/kitchen.2132deaad29d.svg 200 0.000548
+127.0.0.1 GET /static/homepage/css/style.1eb85ad01646.css 200 0.000738
+127.0.0.1 GET /static/homepage/img/logo.aedac6cac6b3.svg 200 0.000276
+127.0.0.1 GET /static/homepage/js/catalog.c54999750866.js 200 0.000860
+127.0.0.1 GET /api/v1/docs/ 200 0.001625
+127.0.0.1 GET /static/drf_spectacular_sidecar/swagger-ui-dist/swagger-ui-bundle.37aa30ada62e.js 200 0.000642
+127.0.0.1 GET /static/drf_spectacular_sidecar/swagger-ui-dist/swagger-ui.06bd9cd1f1f9.css 200 0.000990
+127.0.0.1 GET /static/drf_spectacular_sidecar/swagger-ui-dist/swagger-ui-standalone-preset.a90d4e3f4b86.js 200 0.000296
+127.0.0.1 GET /api/v1/schema/ 200 0.034051
+127.0.0.1 GET /health/ready/ 200 0.001195
+[2026-12-16 23:46:12 +0300] [27] [INFO] Handling signal: term
+[2026-12-16 23:46:12 +0300] [31] [INFO] Worker exiting (pid: 31)
+[2026-12-16 23:46:12 +0300] [30] [INFO] Worker exiting (pid: 30)
+[2026-12-16 23:46:12 +0300] [27] [INFO] Shutting down: Master
+[2026-12-16 23:46:12 +0300] [120] [INFO] Starting gunicorn 25.3.0
+[2026-12-16 23:46:12 +0300] [120] [INFO] Listening at: http://127.0.0.1:57943 (120)
+[2026-12-16 23:46:12 +0300] [120] [INFO] Using worker: gthread
+[2026-12-16 23:46:12 +0300] [121] [INFO] Booting worker with pid: 121
+[2026-12-16 23:46:12 +0300] [122] [INFO] Booting worker with pid: 122
+[2026-12-16 23:46:12 +0300] [120] [ERROR] Control server error: [Errno 1] Operation not permitted
+127.0.0.1 GET /health/ready/ 200 0.097144
+127.0.0.1 GET /api/v1/rooms/5/ 200 0.005334
+[2026-12-16 23:46:13 +0300] [120] [INFO] Handling signal: term
+[2026-12-16 23:46:13 +0300] [121] [INFO] Worker exiting (pid: 121)
+[2026-12-16 23:46:13 +0300] [122] [INFO] Worker exiting (pid: 122)
+[2026-12-16 23:46:13 +0300] [120] [INFO] Shutting down: Master

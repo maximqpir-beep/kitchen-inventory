@@ -24,12 +24,14 @@ py -m venv .venv
 |---|---|
 | apps/items/ | Модели предметов и справочников, формы, каталог, Admin |
 | apps/movements/ | Модель перемещения, формы, выполнение и отмена, Admin |
+| apps/api/ | REST API, сериализаторы, маршруты и права доступа |
+| deploy/ | Gunicorn, Nginx, Docker, проверки и резервное копирование |
 | apps/homepage/ | Главная, помещения, статистика, CSS/JS/изображения |
 | config/ | Настройки Django, корневые URL и общие ORM-запросы |
 | templates/ | Общие шаблоны, навигация, поля форм, ошибки |
 | tests/ | Тесты ORM, Admin, форм и сайта |
 | docs/ | Подробное руководство, ORM-запросы, объяснения для защиты |
-| reports/PR9/, PR10/, PR11/ | Отчет каждой практики и ее скриншоты |
+| reports/PR9/ ... PR13/ | Отчет каждой практики и ее скриншоты |
 | legacy/ | Старая консоль, JSON, SQL ПР7 и отдельные версии ПР2/ПР3 |
 
 Текущая рабочая база — db.sqlite3 (создается migrate, в Git не хранится).
@@ -45,7 +47,8 @@ py -m venv .venv
 ./.venv/Scripts/python.exe -m flake8 . --extend-exclude=venv
 ```
 
-После переупорядочивания прошли все 97 тестов, новых миграций не требуется.
+Итоговая версия ПР12–13: 128 тестов прошли. Проверка серверного запуска —
+21 успешная проверка в reports/PR13/verification/verification.json.
 Подробнее о правилах перемещений и возможностях: [docs/PROJECT_GUIDE.md](docs/PROJECT_GUIDE.md).
 
 ## ПР12 — REST API
@@ -53,3 +56,8 @@ py -m venv .venv
 Маршруты `/api/v1/`; интерактивная документация `/api/v1/docs/`.
 Ресурсы, авторизация, JSON-примеры и коды ошибок: [docs/API.md](docs/API.md).
 После обновления установи зависимости и выполни `manage.py migrate`.
+
+## ПР13 — запуск серверной версии
+
+Docker Desktop и Linux/VPS: [deploy/README.md](deploy/README.md).
+Production-настройки: config/settings_production.py; секреты передаются окружением.

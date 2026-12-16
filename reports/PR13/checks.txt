@@ -1,0 +1,13 @@
+ПР13 — развертывание. Проверка 16.12.2026.
+Полный pytest: 128 passed.
+python -m flake8 .: exit 0.
+Nginx 1.30.9 + Gunicorn 25.3.0 + WhiteNoise, Linux UID 1000.
+DJANGO_SETTINGS_MODULE=config.settings_production, DEBUG=False.
+check --deploy: 0 issues; migrate/collectstatic успешно.
+verify_local.py: 21 проверка прошла. Реальные ответы — verification/verification.json.
+HTTPS: самоподписанный локальный сертификат, доверен явно в проверке.
+Проверены статические файлы, API, 401/404, отказ backend, рестарт,
+сохранение записи, резервная копия SQLite и integrity_check.
+3 реальных скриншота и логи — verification/.
+Docker отсутствует: compose/build НЕ выполнялись.
+Публичный VPS, реальный DNS, Let's Encrypt и firewall НЕ настраивались.
