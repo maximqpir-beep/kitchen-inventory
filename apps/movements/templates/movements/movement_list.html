@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}Перемещения{% endblock %}
+{% block title %}{{ page_title }}{% endblock %}
 {% block content %}
   <p class="eyebrow">02 / ИСТОРИЯ</p>
   <h1>Перемещения</h1>
@@ -29,10 +29,12 @@
       </tbody>
     </table>
   </div>
-  <nav class="pagination-row" aria-label="Страницы журнала">
-    {% if previous %}<a href="{% url 'movements:list' %}?{{ previous }}">← Назад</a>{% endif %}
-    <span>Страница {{ page }}</span>
-    {% if following %}<a href="{% url 'movements:list' %}?{{ following }}">Далее →</a>{% endif %}
-  </nav>
+  {% if is_paginated %}
+    <nav class="pagination-row" aria-label="Страницы журнала">
+      {% if page_obj.has_previous %}<a href="{% querystring page=page_obj.previous_page_number %}">← Назад</a>{% endif %}
+      <span>Страница {{ page_obj.number }} из {{ paginator.num_pages }}</span>
+      {% if page_obj.has_next %}<a href="{% querystring page=page_obj.next_page_number %}">Далее →</a>{% endif %}
+    </nav>
+  {% endif %}
   <p class="quiet-note">Отмененные записи остаются в истории. Новые записи показаны первыми.</p>
 {% endblock %}

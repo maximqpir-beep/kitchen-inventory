@@ -2,23 +2,25 @@
 
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_safe
+from django.views.generic import TemplateView
 
 from apps.items.models import Room
 from config import orm
 from config.parameters import integer
+from config.view_mixins import DataMixin
 
 
-@require_safe
-def index(request):
-    return render(
-        request,
-        "homepage/index.html",
-        {
-            "stats": orm.totals(),
-            "active": "home",
-            "expensive": orm.item_list().order_by("-cost", "pk")[:3],
-        },
-    )
+class HomeView(DataMixin, TemplateView):
+    template_name = "homepage/index.html"
+    page_title = "Обзор"
+    active = "home"
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(
+            stats=orm.totals(),
+            expensive=orm.item_list().order_by("-cost", "pk")[:3],
+            **kwargs,
+        )
 
 
 @require_safe

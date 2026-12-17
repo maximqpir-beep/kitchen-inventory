@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}{% if movement %}Редактирование плана{% else %}Новое перемещение{% endif %}{% endblock %}
+{% block title %}{{ page_title }}{% endblock %}
 {% block content %}
 <a class="back-link" href="{% url 'movements:list' %}">← Перемещения</a>
 <h1>{% if movement %}Редактирование плана № {{ movement.pk }}{% else %}Новое перемещение{% endif %}</h1>
