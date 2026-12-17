@@ -16,11 +16,3 @@ pytest-of-root/
 db.sqlite3
 db.sqlite3-*
 media/
-
-.env
-.env.*
-!.env.example
-staticfiles/
-runtime/
-backups/
-deploy/certs/
