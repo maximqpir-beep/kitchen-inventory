@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Ошибка сервера{% endblock %}
+{% block content %}
+  <section class="error-panel">
+    <p class="eyebrow">ОШИБКА 500</p>
+    <h1>Произошла ошибка сервера</h1>
+    <p>Попробуйте ещё раз позже.</p>
+    <a class="btn btn-primary" href="{% url 'homepage:index' %}">На главную</a>
+  </section>
+{% endblock %}

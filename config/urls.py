@@ -6,6 +6,7 @@ from django.conf import settings
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("accounts/", include("apps.accounts.urls")),
     path("", include("apps.homepage.urls")),
     path("items/", include("apps.items.urls")),
     path("movements/", include("apps.movements.urls")),

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Новый пароль{% endblock %}
+{% block content %}
+  {% if validlink %}
+    <section class="section-header"><h1>Установить новый пароль</h1></section>
+    <form method="post" class="form-panel">
+      {% csrf_token %}
+      {% include 'includes/form_fields.html' %}
+      <button class="btn btn-primary" type="submit">Сохранить пароль</button>
+    </form>
+  {% else %}
+    <section class="section-header"><h1>Ссылка недействительна</h1></section>
+    <p>Она уже использована или срок её действия истёк.</p>
+    <a href="{% url 'accounts:password_reset' %}">Запросить новую ссылку</a>
+  {% endif %}
+{% endblock %}

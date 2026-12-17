@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Запрос отклонён{% endblock %}
+{% block content %}
+  <section class="error-panel">
+    <p class="eyebrow">ОШИБКА 403</p>
+    <h1>Не удалось проверить запрос</h1>
+    <p>Откройте форму заново и повторите отправку.</p>
+    <a class="btn btn-primary" href="{% url 'homepage:index' %}">На главную</a>
+  </section>
+{% endblock %}

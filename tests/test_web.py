@@ -18,8 +18,8 @@ pytestmark = pytest.mark.django_db
         ("/items/available/", "Пригодный"),
     ],
 )
-def test_pages(client, inventory_db, url, text):
-    result = client.get(url)
+def test_pages(admin_client, inventory_db, url, text):
+    result = admin_client.get(url)
     assert result.status_code == 200
     assert text in result.content.decode()
     assert "base.html" in {t.name for t in result.templates}
@@ -28,18 +28,19 @@ def test_pages(client, inventory_db, url, text):
 @pytest.mark.parametrize(
     "url", ["/unknown/", "/items/999/", "/movements/999/"]
 )
-def test_404(client, inventory_db, url):
-    assert client.get(url).status_code == 404
+def test_404(admin_client, inventory_db, url):
+    assert admin_client.get(url).status_code == 404
 
 
-def test_filters_and_empty(client, inventory_db):
-    response = client.get("/items/", {"q": "НОЖ", "room": 3, "state": 1})
+def test_filters_and_empty(admin_client, inventory_db):
+    response = admin_client.get("/items/", {"q": "НОЖ", "room": 3, "state": 1})
     assert [x.pk for x in response.context["items"]] == [2]
-    assert not client.get("/items/", {"q": "' OR 1=1 --"}).context["items"]
-    assert len(client.get("/items/available/").context["items"]) == 6
-    assert not client.get("/movements/", {"date": "2000-01-01"}).context[
-        "entries"
-    ]
+    suspicious = admin_client.get("/items/", {"q": "' OR 1=1 --"})
+    assert not suspicious.context["items"]
+    available = admin_client.get("/items/available/")
+    assert len(available.context["items"]) == 6
+    entries = admin_client.get("/movements/", {"date": "2000-01-01"})
+    assert not entries.context["entries"]
 
 
 @pytest.mark.parametrize(
@@ -52,8 +53,8 @@ def test_filters_and_empty(client, inventory_db):
         ("/statistics/", {"min_units": -1}),
     ],
 )
-def test_bad_parameters(client, inventory_db, url, params):
-    assert client.get(url, params).status_code == 400
+def test_bad_parameters(admin_client, inventory_db, url, params):
+    assert admin_client.get(url, params).status_code == 400
 
 
 def test_sqlite_updates_visible(client, inventory_db):
@@ -82,6 +83,6 @@ def test_pagination_keeps_filters(client, inventory_db):
     assert len(response.context["items"]) == 20
 
 
-def test_readonly(client, inventory_db):
+def test_readonly(admin_client, inventory_db):
     for url in ("/", "/items/", "/movements/", "/statistics/"):
-        assert client.post(url).status_code == 405
+        assert admin_client.post(url).status_code == 405

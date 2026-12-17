@@ -1,5 +1,6 @@
 """Статусы, менеджер и проверки перемещений (ПР10)."""
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.urls import reverse
@@ -47,6 +48,14 @@ class Movement(models.Model):
         related_name="incoming",
         verbose_name="Куда",
     )
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        models.SET_NULL,
+        related_name="movements",
+        verbose_name="Автор",
+        null=True,
+        blank=True,
+    )
     created_at = models.DateTimeField("Создано", default=timezone.now)
     scheduled_for = models.DateField(
         "Дата перемещения", default=timezone.localdate
@@ -62,6 +71,9 @@ class Movement(models.Model):
         ordering = ("-scheduled_for", "-created_at", "-pk")
         verbose_name = "Перемещение"
         verbose_name_plural = "Перемещения"
+        permissions = [
+            ("manage_all_movements", "Управлять всеми перемещениями"),
+        ]
         constraints = [
             models.CheckConstraint(
                 condition=~models.Q(source=models.F("target")),

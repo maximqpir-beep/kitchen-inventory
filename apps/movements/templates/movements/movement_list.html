@@ -4,7 +4,7 @@
   <p class="eyebrow">02 / ИСТОРИЯ</p>
   <h1>Перемещения</h1>
   <p class="subtitle">Откуда, куда и когда перемещался инвентарь.</p>
-  {% if perms.movements.add_movement %}<p><a class="btn btn-primary" href="{% url 'movements:create' %}">Новое перемещение</a></p>{% else %}<p><a href="{% url 'admin:login' %}?next={% url 'movements:create' %}">Войти для оформления перемещения</a></p>{% endif %}
+  <p><a class="btn btn-primary" href="{% url 'movements:create' %}">Новое перемещение</a></p>
   <form class="search-bar" method="get" action="{% url 'movements:list' %}">
     <div class="filter-grid">{% include 'includes/form_fields.html' %}</div>
     <button class="btn btn-primary" type="submit">Показать</button>

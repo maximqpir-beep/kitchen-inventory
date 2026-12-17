@@ -1,12 +1,9 @@
 """Формы фильтрации, создание, редактирование и POST-действия."""
 
 from django.contrib import messages
-from django.contrib.auth.mixins import (
-    LoginRequiredMixin,
-    PermissionRequiredMixin,
-)
-from django.contrib.auth.decorators import login_required, permission_required
-from django.core.exceptions import ValidationError
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import IntegrityError
 from django.db.models import Q
 from django.http import HttpResponseRedirect
@@ -18,16 +15,17 @@ from config import orm
 from config.view_mixins import DataMixin
 from .forms import MovementFilterForm, MovementForm
 from .models import Movement
+from .permissions import can_manage_movements, visible_movements
 from .services import cancel_movement, complete_movement, save_plan
 
 
-class MovementPageMixin(DataMixin):
+class MovementPageMixin(LoginRequiredMixin, DataMixin):
     model = Movement
     active = "moves"
     pk_url_kwarg = "movement_id"
 
     def get_queryset(self):
-        return orm.movement_list()
+        return visible_movements(self.request.user, orm.movement_list())
 
 
 class MovementListView(MovementPageMixin, ListView):
@@ -123,9 +121,7 @@ def add_errors(form, error):
         form.add_error(None, error)
 
 
-class MovementFormMixin(
-    LoginRequiredMixin, PermissionRequiredMixin, MovementPageMixin
-):
+class MovementFormMixin(MovementPageMixin):
     form_class = MovementForm
     template_name = "movements/movement_form.html"
     http_method_names = ["get", "post", "head", "options"]
@@ -147,8 +143,11 @@ class MovementFormMixin(
 
 
 class MovementCreateView(MovementFormMixin, CreateView):
-    permission_required = "movements.add_movement"
     page_title = "Новое перемещение"
+
+    def form_valid(self, form):
+        form.instance.owner = self.request.user
+        return super().form_valid(form)
 
 
 class NonPlannedMovement(Exception):
@@ -156,7 +155,6 @@ class NonPlannedMovement(Exception):
 
 
 class MovementUpdateView(MovementFormMixin, UpdateView):
-    permission_required = "movements.change_movement"
     page_title = "Редактирование перемещения"
 
     def get_object(self, queryset=None):
@@ -182,7 +180,7 @@ class MovementUpdateView(MovementFormMixin, UpdateView):
 
 
 def change_status(request, movement_id, operation):
-    get_object_or_404(Movement, pk=movement_id)
+    get_object_or_404(visible_movements(request.user), pk=movement_id)
     try:
         operation(movement_id)
     except ValidationError as error:
@@ -193,14 +191,15 @@ def change_status(request, movement_id, operation):
 
 
 @login_required
-@permission_required("movements.change_movement", raise_exception=True)
 @require_POST
 def cancel(request, movement_id):
     return change_status(request, movement_id, cancel_movement)
 
 
 @login_required
-@permission_required("movements.change_movement", raise_exception=True)
 @require_POST
 def complete(request, movement_id):
+    if not can_manage_movements(request.user):
+        get_object_or_404(visible_movements(request.user), pk=movement_id)
+        raise PermissionDenied
     return change_status(request, movement_id, complete_movement)

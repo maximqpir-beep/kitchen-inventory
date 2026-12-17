@@ -1,7 +1,8 @@
 from datetime import timedelta
 
 from django.contrib import admin
-from django.contrib.auth.models import Permission, User
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from django.core.exceptions import ValidationError
 from django.db import connection
 from django.test import RequestFactory
@@ -77,7 +78,7 @@ def test_failed_transitions_preserve_data(inventory_db):
 
 def test_admin_requires_permissions(client, inventory_db):
     assert client.get("/admin/").status_code == 302
-    user = User.objects.create_user(
+    user = get_user_model().objects.create_user(
         "viewer", password="test-only", is_staff=True
     )
     user.user_permissions.add(Permission.objects.get(codename="view_item"))

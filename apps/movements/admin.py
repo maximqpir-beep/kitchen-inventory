@@ -3,6 +3,7 @@ from django.contrib import admin, messages
 from django.core.exceptions import ValidationError
 
 from .models import Movement
+from .permissions import can_manage_movements, visible_movements
 from .services import cancel_movement, complete_movement, save_plan
 
 
@@ -28,6 +29,9 @@ class MovementInline(admin.TabularInline):
     show_change_link = True
     can_delete = False
 
+    def get_queryset(self, request):
+        return visible_movements(request.user, super().get_queryset(request))
+
     def has_add_permission(self, request, obj=None):
         return False
 
@@ -42,16 +46,22 @@ class MovementAdmin(admin.ModelAdmin):
         "target",
         "scheduled_for",
         "status",
+        "owner",
     )
     search_fields = ("item__name", "source__name", "target__name")
     list_filter = ("status", "scheduled_for", "source", "target")
     date_hierarchy = "scheduled_for"
-    list_select_related = ("item", "source", "target")
+    list_select_related = ("item", "source", "target", "owner")
     ordering = ("-scheduled_for", "-pk")
     list_per_page = 20
     actions = ("complete_selected", "cancel_selected")
-    readonly_fields = ("source", "status", "created_at", "executed_at")
+    readonly_fields = (
+        "source", "status", "created_at", "executed_at", "owner"
+    )
     view_on_site = True
+
+    def get_queryset(self, request):
+        return visible_movements(request.user, super().get_queryset(request))
 
     def get_readonly_fields(self, request, obj=None):
         fields = super().get_readonly_fields(request, obj)
@@ -60,6 +70,8 @@ class MovementAdmin(admin.ModelAdmin):
         return fields
 
     def save_model(self, request, obj, form, change):
+        if not change:
+            obj.owner = request.user
         if change and obj.status != Movement.Status.PLANNED:
             obj.save(update_fields=["note"])
         else:
@@ -67,6 +79,11 @@ class MovementAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+    def has_execute_permission(self, request):
+        return self.has_change_permission(request) and can_manage_movements(
+            request.user
+        )
 
     def apply(self, request, queryset, operation):
         success = 0
@@ -81,7 +98,7 @@ class MovementAdmin(admin.ModelAdmin):
         self.message_user(request, f"Изменено записей: {success}.")
 
     @admin.action(
-        description="Выполнить выбранные перемещения", permissions=["change"]
+        description="Выполнить выбранные перемещения", permissions=["execute"]
     )
     def complete_selected(self, request, queryset):
         self.apply(request, queryset, complete_movement)

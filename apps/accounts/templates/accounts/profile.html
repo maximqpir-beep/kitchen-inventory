@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block title %}Профиль{% endblock %}
+{% block content %}
+  <section class="section-header"><h1>Мой профиль</h1></section>
+  <dl>
+    <dt>Имя пользователя</dt><dd>{{ request.user.get_username }}</dd>
+    <dt>Имя и фамилия</dt><dd>{{ request.user.get_full_name|default:'Не указаны' }}</dd>
+    <dt>Электронная почта</dt><dd>{{ request.user.email|default:'Не указана' }}</dd>
+  </dl>
+  <p>
+    <a class="btn btn-primary" href="{% url 'accounts:profile_edit' %}">Редактировать</a>
+    <a class="btn btn-outline-secondary" href="{% url 'accounts:password_change' %}">Сменить пароль</a>
+  </p>
+{% endblock %}

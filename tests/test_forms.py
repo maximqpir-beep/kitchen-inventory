@@ -1,7 +1,7 @@
 from datetime import timedelta
 from io import BytesIO
 
-from django.contrib.auth.models import User
+from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client
 from django.utils import timezone
@@ -164,10 +164,10 @@ def test_future_execution_and_repaired_item_rejected(
 def test_auth_and_permissions(client, inventory_db, plan_data):
     assert client.get("/movements/create/").status_code == 302
     assert client.post("/movements/create/", plan_data).status_code == 302
-    user = User.objects.create_user("reader", password="test-only")
+    user = get_user_model().objects.create_user("reader", password="test-only")
     client.force_login(user)
-    assert client.post("/movements/create/", plan_data).status_code == 403
-    assert client.post("/movements/1/cancel/").status_code == 403
+    assert client.post("/movements/create/", plan_data).status_code == 302
+    assert client.post("/movements/1/cancel/").status_code == 404
 
 
 def test_real_csrf_protection(admin_user, inventory_db, plan_data):
@@ -197,27 +197,28 @@ def test_missing_objects(admin_client, inventory_db, path):
     assert admin_client.post(path, {}).status_code == 404
 
 
-def test_forms_filter_errors_and_statuses(client, inventory_db):
+def test_forms_filter_errors_and_statuses(admin_client, inventory_db):
     for values in (
         {"date": "bad"},
         {"room": 999},
         {"sort": "sql"},
         {"item": "bad"},
     ):
-        response = client.get("/movements/", values)
+        response = admin_client.get("/movements/", values)
         assert response.status_code == 400
         assert response.context["form"].errors
-    response = client.get("/movements/", {"status": "COMPLETED"})
+    response = admin_client.get("/movements/", {"status": "COMPLETED"})
     assert len(response.context["entries"]) == 2
     assert (
         len(
-            client.get("/movements/", {"status": "PLANNED"}).context["entries"]
+            admin_client.get("/movements/", {"status": "PLANNED"})
+            .context["entries"]
         )
         == 0
     )
 
 
-def test_filter_pagination_keeps_all_values(client, inventory_db):
+def test_filter_pagination_keeps_all_values(admin_client, inventory_db):
     template = Movement.objects.completed().first()
     for n in range(25):
         Movement.objects.create(
@@ -227,7 +228,7 @@ def test_filter_pagination_keeps_all_values(client, inventory_db):
             status="COMPLETED",
             scheduled_for=timezone.localdate(),
         )
-    response = client.get(
+    response = admin_client.get(
         "/movements/",
         {
             "status": "COMPLETED",
